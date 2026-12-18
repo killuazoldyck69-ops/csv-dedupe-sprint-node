@@ -1,13 +1,12 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-// One pass: header once, first occurrence of each exact data row kept.
-const name = readdirSync('/input')[0];
-const lines = readFileSync('/input/' + name, 'utf8').split('\n');
-if (lines.at(-1) === '') lines.pop(); // single trailing empty line
-const seen = new Set();
-const out = [lines[0]];
-for (let i = 1; i < lines.length; i++) {
-  const row = lines[i];
-  if (!seen.has(row)) { seen.add(row); out.push(row); }
+// Single pass: header first, then every exact row only once, in order.
+const file = readdirSync('/input')[0];
+const rows = readFileSync('/input/' + file, 'utf8').split('\n');
+if (rows.at(-1) === '') rows.pop();
+const kept = new Set();
+const result = [rows[0] ?? ''];
+for (const row of rows.slice(1)) {
+  if (!kept.has(row)) { kept.add(row); result.push(row); }
 }
 mkdirSync('/output', { recursive: true });
-writeFileSync('/output/' + name.replace(/\.in$/, '.out'), out.join('\n') + '\n');
+writeFileSync('/output/' + file.replace(/\.in$/, '.out'), result.join('\n') + '\n');
